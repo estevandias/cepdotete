@@ -1,18 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CEP DO TETE</title>
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbf9f5">
+  <meta name="description" content="Encontre o endereço de um CEP ou descubra o CEP pelo nome da rua, cidade e estado. Copie o endereço e abra no mapa com o CEP do Tete.">
+  <title>CEP do Tete · Buscar CEP e endereço</title>
+  <link rel="canonical" href="https://estevandias.github.io/cepdotete/">
+  <meta property="og:title" content="CEP do Tete">
+  <meta property="og:description" content="Busque por CEP ou endereço em todo o Brasil.">
+  <meta property="og:image" content="https://estevandias.github.io/cepdotete/assets/bairro.webp">
+  <meta property="og:locale" content="pt_BR">
+  <link rel="icon" href="assets/marca.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/dm-700.woff" as="font" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2">
+  <script src="script.js?v=2" defer></script>
 </head>
 <body>
-    <div class="container">
-        <h1>CEP DO TETE</h1>
-        <input type="text" id="cepInput" placeholder="Digite o CEP" maxlength="8">
-        <div id="loading" style="display: none;">Carregando...</div>
-        <div id="cepOutput"></div>
-    </div>
-    <script src="script.js"></script>
-</body>
-</html>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="clock" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.2 7M3 5v6h6M12 7v5l3.5 2"/></symbol>
+  <symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.6 2.5c-1 .7-1.6 1-1.6 2M12 17h.01"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-6 10-8 12-2-2-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 8 6a1.7 1.7 0 0 0 2 0l8-6"/></symbol>
+  <symbol id="map" viewBox="0 0 24 24"><path d="m2 6 6-3 8 3 6-3v15l-6 3-8-3-6 3V6Zm6-3v15m8-12v15"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 4V3H6a3 3 0 0 0-3 3v9h1"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+</svg>
+<header class="wrap">
+  <a href="./" class="brand" aria-label="CEP do Tete, início"><img src="assets/marca.svg" alt="" width="39" height="43">CEP do Tete</a>
+  <nav aria-label="Ferramentas">
+    <button type="button" id="help" aria-label="Como funciona" aria-haspopup="dialog"><svg><use href="#question"/></svg><span>Como funciona</span></button>
+    <button type="button" id="recent" aria-label="Histórico de consultas" aria-haspopup="dialog"><svg><use href="#clock"/></svg><span>Histórico</span></button>
+  </nav>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <section class="lookup" aria-labelledby="headline">
+      <h1 id="headline">Busque por <em>CEP</em><br>ou endereço<span>.</span></h1>
+      <p class="intro">Encontre ruas, bairros e cidades de todo o Brasil.</p>
+      <div class="switch" role="group" aria-label="Tipo de consulta">
+        <button id="byCep" aria-pressed="true" aria-controls="cepForm"><svg><use href="#mail"/></svg>Por CEP</button>
+        <button id="byStreet" aria-pressed="false" aria-controls="streetForm"><svg><use href="#map"/></svg>Por endereço</button>
+      </div>
+      <form id="cepForm" novalidate autocomplete="off">
+        <div class="bar">
+          <label for="cepInput" class="sr">Digite o CEP</label>
+          <svg class="loc"><use href="#pin"/></svg>
+          <input id="cepInput" inputmode="numeric" enterkeyhint="search" placeholder="Digite o CEP" aria-describedby="feedback" spellcheck="false" required>
+          <button type="button" id="clear" aria-label="Limpar CEP" hidden><svg><use href="#cross"/></svg></button>
+          <button type="submit" class="primary"><svg><use href="#search"/></svg><span>Buscar</span></button>
+        </div>
+        <p class="example">Experimente <button type="button" id="demo">01001-000</button> <span>·</span> Praça da Sé, SP</p>
+      </form>
+      <form id="streetForm" autocomplete="off" hidden novalidate>
+        <div class="pair">
+          <label>Estado<select id="uf" required aria-describedby="feedback"><option value="">UF</option></select></label>
+          <label>Cidade<input id="city" placeholder="Ex. São Paulo" maxlength="80" required aria-describedby="feedback"></label>
+        </div>
+        <label>Rua, avenida ou praça<input id="street" placeholder="Nome da via, sem número" maxlength="110" enterkeyhint="search" aria-describedby="feedback" required></label>
+        <button type="submit" class="primary"><svg><use href="#search"/></svg><span>Buscar CEP</span></button>
+      </form>
+      <p role="status" id="feedback" aria-live="polite"></p>
+      <noscript>Ative o JavaScript para realizar consultas.</noscript>
+    </section>
+    <aside aria-hidden="true"><img class="scene" src="assets/bairro.webp" fetchpriority="high" width="1402" height="1122" alt=""></aside>
+  </div>
+  <section id="result" hidden aria-label="Resultado da consulta" tabindex="-1"></section>
+</main>
+<footer><div class="wrap">
+  <div>© 2026 CEP do Tete</div>
+  <a href="https://viacep.com.br/" target="_blank" rel="noopener noreferrer">Dados do ViaCEP <svg><use href="#external"/></svg></a>
+  <div class="brasil"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="3" fill="#159458"/><path d="m2.4 10 11.6-8 11.6 8-11.6 8Z" fill="#ffdc40"/><circle cx="14" cy="10" r="4.5" fill="#245094"/><path d="M10 9q4-.2 8 2.4" stroke="white" stroke-width="1.2"/></svg>Feito no Brasil</div>
+</div></footer>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="dialogHead"><h2 id="guideTitle">Como funciona</h2><button data-close aria-label="Fechar"><svg><use href="#cross"/></svg></button></div>
+  <h3>Já sabe o CEP?</h3><p>Em <b>Por CEP</b>, digite ou cole os oito números, com ou sem hífen. Toque em <b>Buscar</b> para ver o endereço.</p>
+  <h3>Quer descobrir o CEP?</h3><p>Em <b>Por endereço</b>, escolha o estado e informe a cidade e o nome da via, sem o número do imóvel. Escreva pelo menos três caracteres em cada campo de texto.</p>
+  <h3>A rua tem mais de um CEP?</h3><p>Confira o bairro, o trecho e o lado da rua antes de copiar. Algumas cidades têm um CEP geral, sem rua ou bairro.</p>
+  <h3>Onde ficam minhas consultas?</h3><p>A busca é enviada ao ViaCEP. Se o serviço falhar ao consultar um CEP, usamos a BrasilAPI. Os últimos dez resultados abertos ficam nesta aba até você limpar o histórico ou fechar a aba.</p>
+</dialog>
+<dialog id="historyDialog" aria-labelledby="histTitle">
+  <div class="dialogHead"><h2 id="histTitle">Consultas recentes</h2><button data-close aria-label="Fechar"><svg><use href="#cross"/></svg></button></div>
+  <div id="visits"></div><button id="erase" class="textlink">Limpar histórico</button>
+</dialog>
+<dialog id="manual" aria-labelledby="manualTitle"><div class="dialogHead"><h2 id="manualTitle">Copiar texto</h2><button data-close aria-label="Fechar"><svg><use href="#cross"/></svg></button></div><p>Selecione o texto e use a opção Copiar do seu aparelho.</p><textarea readonly aria-label="Texto para copiar"></textarea></dialog>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+</body></html>
